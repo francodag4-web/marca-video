@@ -2,6 +2,7 @@ import React from 'react';
 import {Composition, Still, delayRender, continueRender} from 'remotion';
 import {Reel, reelSchema} from './Reel';
 import {Portada, portadaSchema} from './Portada';
+import {PortadaReel, portadaReelSchema} from './PortadaReel';
 import {fuentesListas} from './marca';
 
 const h = delayRender('Cargando fuentes de marca');
@@ -44,6 +45,14 @@ export const Root: React.FC = () => (
         foto: '',
         pie: 'Desliza →',
       }}
+    />
+    <Still
+      id="PortadaReel"
+      component={PortadaReel}
+      schema={portadaReelSchema}
+      width={1080}
+      height={1920}
+      defaultProps={{kicker: 'Rugby · Lesiones', titular: '¿Tu calentamiento\n*te protege?*', dato: 'HASTA −60 % CONMOCIONES', foto: 'fotos/activate-portada.jpg'}}
     />
   </>
 );

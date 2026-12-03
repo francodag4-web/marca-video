@@ -1,118 +1,142 @@
-"""Propuestas de logo FA (ronda 2): conceptos de entrenamiento, letras geométricas propias.
+"""Propuestas de logo (ronda 3): rendimiento / progresión, estilo mixto.
 
-Las letras se dibujan con formas (no con una fuente) para un acabado moderno y para que
-el SVG no dependa de nada instalado. Colores desde marca/colores.json.
-Uso: python3 scripts/generar_logos.py  ->  marca/logo-propuestas/<opcion>.svg y <opcion>-mono.svg
+- Símbolo sólido (letras geométricas propias) + nombre en Inter fina y espaciada + lema.
+- Pensado para foto de perfil, documentos/web y para ir junto a escudos de clubes.
+- Evita a propósito: círculos contenedores, palos en H, símbolos poligonales y barras separadoras.
+Todo se exporta con el texto convertido a trazos (no depende de fuentes instaladas).
+
+Uso: python3 scripts/generar_logos.py
+Salida (marca/logo-propuestas/): <opcion>-simbolo.svg, <opcion>-horizontal.svg, <opcion>-horizontal-mono.svg
 """
 import json
 from pathlib import Path
+from fontTools.ttLib import TTFont
+from fontTools.varLib import instancer
+from fontTools.pens.svgPathPen import SVGPathPen
+from fontTools.pens.boundsPen import BoundsPen
 
 RAIZ = Path(__file__).resolve().parent.parent
 C = json.loads((RAIZ / "marca/colores.json").read_text())
 OUT = RAIZ / "marca/logo-propuestas"
+NOMBRE = "FRANCO ALDERETE"
+_F = {}
 
 
-def F(x, top, H, w, col, brazo=None):
-    """F geométrica: fuste + brazo superior + brazo medio (más corto)."""
-    brazo = brazo or H * 0.62
-    return (f'<rect x="{x}" y="{top}" width="{w}" height="{H}" fill="{col}"/>'
-            f'<rect x="{x}" y="{top}" width="{brazo}" height="{w}" fill="{col}"/>'
-            f'<rect x="{x}" y="{top + H*0.44}" width="{brazo*0.82}" height="{w*0.92}" fill="{col}"/>')
+def fuente(peso):
+    if peso not in _F:
+        f = instancer.instantiateVariableFont(TTFont(RAIZ / "marca/fuentes/Inter-Variable.ttf"), {"wght": peso, "opsz": 32})
+        _F[peso] = (f.getGlyphSet(), f.getBestCmap(), f["OS/2"].sCapHeight)
+    return _F[peso]
 
 
-def A(cx, top, H, w, col, travesano=True, ancho=None):
-    """A geométrica de vértice plano y piernas de grosor uniforme. Devuelve (svg, y_travesaño)."""
-    ancho = ancho or H * 0.80
-    base = top + H
-    ap = w * 0.62                                   # medio ancho del vértice plano
-    k = (ancho / 2 - ap) / H                        # inclinación de la pierna (dx por dy)
-    dxh = w * (1 + k * k) ** 0.5                    # grosor perpendicular -> desplazamiento horizontal
-    y_in = top + (dxh - ap) / k                     # vértice del hueco interior
-    ext = f"M {cx-ancho/2} {base} L {cx-ap} {top} L {cx+ap} {top} L {cx+ancho/2} {base} Z"
-    inn = f"M {cx-ancho/2+dxh} {base} L {cx} {y_in} L {cx+ancho/2-dxh} {base} Z"
-    yt = base - H * 0.30
-    s = f'<path d="{ext} {inn}" fill="{col}" fill-rule="evenodd"/>'
-    if travesano:
-        xl = cx - ap - k * (yt - top)               # borde exterior de la pierna a esa altura
-        s += f'<rect x="{xl}" y="{yt - w*0.42}" width="{2*(cx-xl)}" height="{w*0.84}" fill="{col}"/>'
-    return s, yt, k, ap, ancho
+def texto(t, x, base, alto, color, peso=300, track=0.0):
+    """Texto en trazos, alineado a la izquierda en x. track = espaciado en fracción del alto. Devuelve (svg, ancho)."""
+    gs, cmap, cap = fuente(peso)
+    s = alto / cap
+    out, cx = [], x
+    for ch in t:
+        g = cmap[ord(ch)]
+        pen = SVGPathPen(gs); gs[g].draw(pen)
+        if pen.getCommands():
+            out.append(f'<path d="{pen.getCommands()}" transform="translate({cx:.1f},{base:.1f}) scale({s:.4f},{-s:.4f})" fill="{color}"/>')
+        cx += gs[g].width * s + track * alto
+    return "".join(out), cx - x - track * alto
 
 
-def FA(cx_total, top, H, w, col, gap=None, travesano=True):
-    """F + A centradas en cx_total, con el espacio justo (la A se mete bajo los brazos de la F)."""
-    gap = gap if gap is not None else w * 0.6
-    brazo = H * 0.60
-    ancho = H * 0.80
-    ap = w * 0.62
-    k = (ancho / 2 - ap) / H
-    # posición de la A respecto a x=0 de la F: que no choque con el brazo superior ni con el medio
-    cx_rel = max(brazo + gap + ap + k * w, brazo * 0.82 + gap + ap + k * (H * 0.44 + w * 0.92))
-    total = cx_rel + ancho / 2                      # ancho del conjunto
-    x0 = cx_total - total / 2
-    a = A(x0 + cx_rel, top, H, w, col, travesano)
-    return F(x0, top, H, w, col, brazo), a, x0, x0 + cx_rel
+# ---------- símbolos (cuadrado 1000x1000) ----------
+
+def r(x, y, w, h, c, rx=0):
+    return f'<rect x="{x:.1f}" y="{y:.1f}" width="{w:.1f}" height="{h:.1f}" rx="{rx}" fill="{c}"/>'
 
 
-def svg(cuerpo, titulo):
-    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 1000" width="1000" height="1000">'
-            f'<title>{titulo}</title>{cuerpo}</svg>')
+def sim_vector(v, b, f):
+    """Vector: F + Λ. El trazo izquierdo de la A sale de la base y sigue subiendo
+    más allá del vértice hasta una punta de flecha: la línea de progreso."""
+    w, H, B = 96, 460, 760
+    top = B - H
+    s = r(170, top, w, H, b) + r(170, top, 250, w, b) + r(170, top + H * 0.44, 205, w * 0.9, b)
+    # pierna derecha de la A
+    ax, ay = 600, top                      # vértice
+    s += f'<path d="M {ax-40} {ay} L {ax+48} {ay} L {ax+200} {B} L {ax+104} {B} Z" fill="{b}"/>'
+    # trazo de progreso: base -> vértice -> continúa (verde) con punta
+    x0 = 420
+    dx, dy = ax - x0, B - ay               # dirección
+    L = (dx * dx + dy * dy) ** 0.5
+    ux, uy = dx / L, -dy / L
+    nx, ny = -uy, ux                       # normal
+    hw = w / 2
+    def p(x, y): return f"{x:.1f} {y:.1f}"
+    x1, y1 = x0 + ux * (L * 1.0), B + uy * (L * 1.0)        # vértice
+    x2, y2 = x0 + ux * (L * 1.28), B + uy * (L * 1.28)      # fin del cuerpo verde
+    xt, yt = x0 + ux * (L * 1.5), B + uy * (L * 1.5)        # punta
+    xs, ys = x0 - ux * 150, B - uy * 150                     # arranca bajo la base: el recorte la deja plana
+    blanco = f'<path d="M {p(xs-nx*hw, ys-ny*hw)} L {p(x1-nx*hw, y1-ny*hw)} L {p(x1+nx*hw, y1+ny*hw)} L {p(xs+nx*hw, ys+ny*hw)} Z" fill="{b}"/>'
+    verde = (f'<path d="M {p(x1-nx*hw, y1-ny*hw)} L {p(x2-nx*hw, y2-ny*hw)} L {p(x2-nx*hw*2.1, y2-ny*hw*2.1)} L {p(xt, yt)} '
+             f'L {p(x2+nx*hw*2.1, y2+ny*hw*2.1)} L {p(x2+nx*hw, y2+ny*hw)} L {p(x1+nx*hw, y1+ny*hw)} Z" fill="{v}"/>')
+    # corte limpio de la base
+    # todo cortado a ras de la línea base (la pierna diagonal no asoma por debajo)
+    return (f'<defs><clipPath id="base"><rect x="0" y="0" width="1000" height="{B}"/></clipPath></defs>'
+            f'<g clip-path="url(#base)">{s}{blanco}{verde}</g>')
 
 
-def op_barra(v, b, f):
-    """Barra olímpica: la barra (verde) es el travesaño de la A y atraviesa el monograma."""
-    H, w, top = 400, 88, 300
-    f_svg, (a_svg, yt, *_), x0, cxa = FA(500, top, H, w, b, travesano=False)
-    s = f_svg + a_svg
-    s += f'<rect x="130" y="{yt-24-7}" width="740" height="{48+14}" rx="12" fill="{f}"/>'   # aire alrededor de la barra
-    s += f'<rect x="130" y="{yt-24}" width="740" height="48" rx="10" fill="{v}"/>'
-    for sx in (1, -1):
-        s += f'<rect x="{500 + sx*335 - 22}" y="{yt-135}" width="44" height="270" rx="14" fill="{v}"/>'
-        s += f'<rect x="{500 + sx*390 - 16}" y="{yt-92}" width="32" height="184" rx="12" fill="{v}"/>'
+def sim_escalones(v, b, f):
+    """Escalones: bloque, F y A crecen de altura sobre la misma base: progresión en tres pasos."""
+    w, B = 92, 780
+    s = r(150, B - 170, w, 170, v)                         # paso 1 (verde): el punto de partida
+    hF = 380
+    s += r(300, B - hF, w, hF, b) + r(300, B - hF, 210, w, b) + r(300, B - hF + hF * 0.44, 170, w * 0.9, b)
+    hA, xa, wa = 590, 560, 290                             # A cuadrada, la más alta
+    s += r(xa, B - hA, w, hA, b) + r(xa + wa - w, B - hA, w, hA, b) + r(xa, B - hA, wa, w, b)
+    s += r(xa, B - hA * 0.48, wa, w * 0.9, v)              # travesaño en verde: el siguiente escalón
     return s
 
 
-def op_progresion(v, b, f):
-    """Progresión: la A sin travesaño es una flecha hacia arriba; debajo, la escalera de cargas."""
-    H, w, top = 420, 88, 240
-    f_svg, (a_svg, *_), x0, cxa = FA(500, top, H, w, b, travesano=False)
-    y0 = top + H + 95
-    xs = [x0, x0 + 130, x0 + 260, x0 + 390, cxa + 165]
-    pts = [(xs[0], y0+45), (xs[1], y0+45), (xs[1], y0+15), (xs[2], y0+15), (xs[2], y0-15), (xs[3], y0-15), (xs[3], y0-45), (xs[4], y0-45)]
-    d = "M " + " L ".join(f"{x:.0f} {y:.0f}" for x, y in pts)
-    return (f_svg + a_svg + f'<path d="{d}" fill="none" stroke="{v}" stroke-width="28" stroke-linejoin="round" stroke-linecap="round"/>'
-            + f'<circle cx="{xs[4]:.0f}" cy="{y0-45}" r="28" fill="{v}"/>')
-
-
-def op_kettlebell(v, b, f):
-    """Kettlebell: silueta verde con FA calada en pizarra."""
-    s = (f'<path d="M 330 430 L 330 300 Q 330 160 500 160 Q 670 160 670 300 L 670 430 L 590 430 L 590 310 '
-         f'Q 590 240 500 240 Q 410 240 410 310 L 410 430 Z" fill="{v}"/>')
-    s += f'<circle cx="500" cy="615" r="290" fill="{v}"/>'
-    f_svg, (a_svg, *_), *_ = FA(500, 500, 250, 58, f)
-    return s + f_svg + a_svg
-
-
-def op_sprint(v, b, f):
-    """Sprint: monograma inclinado con líneas de velocidad; travesaño de la A en verde."""
-    H, w, top = 420, 88, 290
-    f_svg, (a_svg, yt, k, ap, ancho), x0, cxa = FA(540, top, H, w, b, travesano=False)
-    xl = cxa - ap - k * (yt - top)
-    tr = f'<rect x="{xl}" y="{yt-w*0.42}" width="{2*(cxa-xl)}" height="{w*0.84}" fill="{v}"/>'
-    lineas = "".join(f'<rect x="{x0 - 40 - l}" y="{y}" width="{l}" height="32" rx="16" fill="{v}"/>'
-                     for y, l in [(top + 10, 150), (top + H*0.44 + 8, 110), (top + H*0.80, 70)])
-    return f'<g transform="translate(75 0) skewX(-12)">{lineas}{f_svg}{a_svg}{tr}</g>'
+def sim_corte(v, b, f):
+    """Corte ascendente: bloque de esquinas suaves partido por una diagonal que sube;
+    FA calado. La parte baja en verde, la alta en pizarra clara."""
+    s = (f'<defs><clipPath id="cl"><rect x="110" y="110" width="780" height="780" rx="90"/></clipPath></defs>'
+         f'<g clip-path="url(#cl)"><rect x="0" y="0" width="1000" height="1000" fill="{b}"/>'
+         f'<path d="M 0 1000 L 0 760 L 1000 360 L 1000 1000 Z" fill="{v}"/>'
+         f'<path d="M 0 760 L 1000 360" stroke="{f}" stroke-width="16"/></g>')
+    w, H, B = 88, 400, 700
+    top = B - H
+    s += r(260, top, w, H, f) + r(260, top, 220, w, f) + r(260, top + H * 0.44, 180, w * 0.9, f)
+    # A de vértice plano
+    cx, ap, an = 640, 52, 330
+    s += (f'<path d="M {cx-an/2} {B} L {cx-ap} {top} L {cx+ap} {top} L {cx+an/2} {B} Z '
+          f'M {cx-an/2+100} {B} L {cx} {top+150} L {cx+an/2-100} {B} Z" fill="{f}" fill-rule="evenodd"/>')
+    s += r(cx - 95, B - 125, 190, 76, f)
+    return s
 
 
 OPCIONES = {
-    "opcion-1-barra": ("Barra", op_barra),
-    "opcion-2-progresion": ("Progresión", op_progresion),
-    "opcion-3-kettlebell": ("Kettlebell", op_kettlebell),
-    "opcion-4-sprint": ("Sprint", op_sprint),
+    "opcion-1-vector": ("Vector", sim_vector, "RENDIMIENTO CON MÉTODO"),
+    "opcion-2-escalones": ("Escalones", sim_escalones, "PREPARADOR FÍSICO · RUGBY"),
+    "opcion-3-corte": ("Corte ascendente", sim_corte, "MÁS FUERTE CADA BLOQUE"),
 }
+
+
+def horizontal(fn, lema, v, b, f, nombre_col, lema_col):
+    """Símbolo a la izquierda, nombre fino espaciado y lema debajo. Lienzo 2600x800."""
+    simb = f'<g transform="translate(40 40) scale(0.72)">{fn(v, b, f)}</g>'
+    n, wn = texto(NOMBRE, 820, 400, 120, nombre_col, peso=300, track=0.32)
+    l, wl = texto(lema, 824, 560, 52, lema_col, peso=600, track=0.42)
+    ancho = 820 + max(wn, wl) + 60
+    return ancho, simb + n + l
+
+
+def svg(cuerpo, titulo, w=1000, h=1000):
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {w:.0f} {h}" width="{w:.0f}" height="{h}">'
+            f'<title>{titulo}</title>{cuerpo}</svg>')
+
 
 if __name__ == "__main__":
     OUT.mkdir(parents=True, exist_ok=True)
-    for nombre, (titulo, fn) in OPCIONES.items():
-        (OUT / f"{nombre}.svg").write_text(svg(fn(C["verdeMarca"], C["blanco"], C["pizarra"]), f"FA · {titulo}"))
-        (OUT / f"{nombre}-mono.svg").write_text(svg(fn(C["pizarraProfundo"], C["pizarraProfundo"], "#FFFFFF"), f"FA · {titulo} (una tinta)"))
+    for nombre, (titulo, fn, lema) in OPCIONES.items():
+        V, Bc, P, PP = C["verdeMarca"], C["blanco"], C["pizarra"], C["pizarraProfundo"]
+        (OUT / f"{nombre}-simbolo.svg").write_text(svg(fn(V, Bc, P), f"FA · {titulo}"))
+        w, cuerpo = horizontal(fn, lema, V, Bc, P, Bc, C["menta"])
+        (OUT / f"{nombre}-horizontal.svg").write_text(svg(cuerpo, f"Franco Alderete · {titulo}", w, 800))
+        w, cuerpo = horizontal(fn, lema, PP, PP, "#FFFFFF", PP, PP)
+        (OUT / f"{nombre}-horizontal-mono.svg").write_text(svg(cuerpo, f"Franco Alderete · {titulo} (una tinta)", w, 800))
     print("OK ->", OUT)

@@ -75,4 +75,4 @@ Los vídeos en bruto van en `brutos/` (ignorado por git) o se pasan por Drive; n
 
 ## Pendiente
 - Enlaces de referencia en `referencias/README.md`.
-- Probar subtítulos (faster-whisper) con un vídeo real con voz y ajustar el margen de cortes a su forma de hablar.
+- Subtítulos comprobados con voz sintética en español (transcripción exacta, dic-2026). Falta un vídeo real de Franco para ajustar el margen de cortes a su forma de hablar.

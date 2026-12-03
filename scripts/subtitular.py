@@ -5,7 +5,10 @@ La primera vez descarga el modelo (Hugging Face). Revisa siempre el texto: corri
 
 Uso: python3 scripts/subtitular.py limpio.mp4 [--modelo small|medium|large-v3] [--palabras 3]
 """
-import argparse, json
+import argparse, json, os
+
+# Descarga clásica de Hugging Face (un solo servidor de CDN): funciona igual en la nube y en tu ordenador
+os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
 from pathlib import Path
 
 VOCAB = "Preparador físico, rugby, S&C, sentadilla, peso muerto, isquios, placaje, melé, readaptación, RFD, CoD, Bronco test."

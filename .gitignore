@@ -3,3 +3,5 @@ brutos/
 .venv/
 __pycache__/
 *.mov
+# Generado por preparar.mjs y por los scripts (copias de marca/ y medios de cada vídeo)
+plantillas/public/

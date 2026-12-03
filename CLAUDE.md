@@ -33,10 +33,10 @@ Transmite confianza: formas redondeadas y estables, nada de puntas, flechas ni c
 | Pieza | Archivo | Uso |
 |---|---|---|
 | 01 Principal | `01-principal-{claro,oscuro,mono}.svg` | Documentos, web, firma, junto a escudos de clubes. Lema «Preparador físico · Rendimiento y rugby» |
-| 02 Rugby | `02-rugby-{claro,oscuro,mono}.svg` | Contenido y colaboraciones de rugby. FA + balón + punto; lema «Tu progreso, con método» |
+| 02 Rugby | `02-rugby-{claro,oscuro,mono}.svg` | Contenido y colaboraciones de rugby. FA + balón ORIGINAL de Franco (`balon.svg`, vectorizado de `fuente-balon-original.png` con `scripts/vectorizar_balon.py`; no redibujar) + punto; lema «Tu progreso, con método» |
 | 02 Sello | `02-sello.svg`, `02-sello-lema-*.svg` | Foto de perfil (`png/foto-perfil-1080.png`), marca de agua, cierre de vídeos. Lema «Entrena con criterio» |
 | 03 Progreso | `03-progreso-*.svg` | Recurso gráfico: barra grande + sello + lema. En vídeo, la barra se llena en el cierre |
-Reglas: no añadir estrellas ✦ ni iconos genéricos (gráficos, flechas); el punto verde es el único acento.
+Reglas: el FA va centrado ópticamente en los círculos (letras + barra; el punto queda fuera del cálculo). No añadir estrellas ✦ ni iconos genéricos (gráficos, flechas); el punto verde es el único acento.
 Claro sobre crema/blanco, oscuro sobre pizarra o vídeo, mono para una tinta. Se regeneran con `python3 scripts/generar_logos.py`.
 
 **Fórmula de post/portada** (ver `plantillas/src/Portada.tsx`):

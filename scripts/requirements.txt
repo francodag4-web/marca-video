@@ -1,2 +1,7 @@
 auto-editor>=31.11
 faster-whisper>=1.2
+# logos
+fonttools>=4.60
+potracer>=0.0.4
+numpy
+pillow

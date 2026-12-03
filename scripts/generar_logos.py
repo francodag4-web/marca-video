@@ -88,14 +88,15 @@ def simbolo(x, B, H, letras, punto, lleno, pista, op_pista=1, con_barra=True):
     return s, xf
 
 
-def balon(cx, cy, rx, ry, ang, col, sw):
-    """Balón de rugby en línea: contorno + costura interior (como en el diseño elegido)."""
-    k = 1.33 * ry
-    d = f"M {-rx} 0 C {-rx*0.78} {-k}, {rx*0.78} {-k}, {rx} 0 C {rx*0.78} {k}, {-rx*0.78} {k}, {-rx} 0 Z"
-    costura = f"M {-rx*0.80} {-ry*0.05} C {-rx*0.40} {ry*0.75}, {rx*0.40} {ry*0.75}, {rx*0.80} {-ry*0.05}"
-    return (f'<g transform="translate({cx} {cy}) rotate({ang})">'
-            + f'<path d="{d}" fill="none" stroke="{col}" stroke-width="{sw}" stroke-linejoin="round"/>'
-            + trazo(costura, col, sw * 0.7) + '</g>')
+def balon(x, top, alto, col):
+    """Balón ORIGINAL de Franco (marca/logos/balon.svg, vectorizado de su imagen): se escala, no se redibuja."""
+    import re
+    src = (RAIZ / "marca/logos/balon.svg").read_text()
+    vw, vh = map(float, re.search(r'viewBox="0 0 ([\d.]+) ([\d.]+)"', src).groups())
+    d = re.search(r' d="([^"]+)"', src).group(1)
+    k = alto / vh
+    return (f'<path d="{d}" fill="{col}" fill-rule="evenodd" transform="translate({x:.1f} {top:.1f}) scale({k:.5f})"/>',
+            vw * k)
 
 
 def svg(cuerpo, titulo, w, h, fondo=None):
@@ -126,9 +127,11 @@ def rugby(t):
     H = 300
     s, xf = fa(120, 420, H, t["letras"])
     sw = H * 0.19
-    s += balon(xf + 175, 285, 150, 84, -64, t["letras"], sw * 0.30)
-    s += f'<circle cx="{xf + 165}" cy="{110}" r="{sw*0.5}" fill="{t["punto"]}"/>'     # el punto sustituye a la estrella
-    w = xf + 340
+    alto_b = H * 1.02
+    bal, wb = balon(xf + sw * 1.25, 420 - alto_b + 6, alto_b, t["letras"])
+    s += bal
+    s += f'<circle cx="{xf + sw*1.25 + wb*0.22}" cy="{420 - H - sw*0.55}" r="{sw*0.5}" fill="{t["punto"]}"/>'   # el punto sustituye a la estrella
+    w = xf + sw * 1.25 + wb + 120
     l1, _ = texto("TU PROGRESO,", w / 2, 540, 40, t["lema"], "Poppins-Medium.ttf", 0.10, centro=True)
     l2, _ = texto("CON MÉTODO", w / 2, 610, 40, t["lema"], "Poppins-Medium.ttf", 0.10, centro=True)
     return s + l1 + l2, w, 660
@@ -140,10 +143,15 @@ def sello(t, con_lema=False):
     borde = "" if fondo != "none" else f' stroke="{C["pizarraProfundo"]}" stroke-width="24"'
     s = f'<circle cx="500" cy="500" r="480" fill="{fondo}"{borde}/>'
     H = 300
-    # centrar el FA: ancho FA = 0.50H + 0.27H + 0.62H = 1.39H
-    x = 500 - 1.39 * H / 2
+    sw = H * 0.19
+    # caja real del bloque FA + barra (los trazos redondeados sobresalen sw/2):
+    #   horizontal: de x - sw/2 a x + 1.39H + sw/2      vertical: de (B - H - sw/2) a (B + 0.36H + 0.0375H)
+    ancho = 1.39 * H + sw
+    alto = H + sw / 2 + 0.36 * H + 0.0375 * H
+    x = 500 - ancho / 2 + sw / 2
+    B = 500 - alto / 2 + sw / 2 + H
     c = TEMAS["mono"] if t is TEMAS["mono"] else TEMAS["claro"]
-    sim, _ = simbolo(x, 560, H, c["letras"], c["punto"], c["lleno"], c["pista"], c["op"])
+    sim, _ = simbolo(x, B, H, c["letras"], c["punto"], c["lleno"], c["pista"], c["op"])
     s += sim
     h = 1000
     if con_lema:

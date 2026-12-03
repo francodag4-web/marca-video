@@ -11,7 +11,51 @@ import argparse, json, os
 os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
 from pathlib import Path
 
-VOCAB = "Preparador físico, rugby, S&C, sentadilla, peso muerto, isquios, placaje, melé, readaptación, RFD, CoD, Bronco test."
+VOCAB = ("Preparador físico, rugby, World Rugby, Activate, conmociones, S&C, sentadilla, peso muerto, isquios, nórdico, "
+         "zancada, placaje, melé, readaptación, pliometría, hipertrofia, RFD, CoD, Bronco test.")
+RAIZ = Path(__file__).resolve().parent.parent
+DEBILES = {"y", "e", "o", "u", "de", "del", "la", "el", "los", "las", "un", "una", "que", "a", "al", "lo", "en", "con", "por", "para", "se", "tu", "mi", "es"}
+
+
+def corregir(palabras):
+    """Aplica marca/correcciones.json y une '%' con su número ('60' + '%' -> '60 %')."""
+    fix = json.loads((RAIZ / "marca/correcciones.json").read_text())
+    out = []
+    for w in palabras:
+        txt = w["p"]
+        nucleo = txt.strip(".,;:¿?¡!")
+        if nucleo in fix and not nucleo.startswith("_"):
+            txt = txt.replace(nucleo, fix[nucleo])
+        if txt.startswith("%") and out:
+            out[-1]["p"] += " %" + txt[1:]
+            out[-1]["fin"] = w["fin"]
+            continue
+        out.append({**w, "p": txt})
+    return out
+
+
+def agrupar(palabras, maximo):
+    """Bloques de <= maximo palabras que no cruzan signos de puntuación, repartidos de forma equilibrada
+    y sin terminar un bloque en palabra débil ('lo', 'de', 'y'...) cuando se puede evitar."""
+    frases, actual = [], []
+    for w in palabras:
+        actual.append(w)
+        if w["p"][-1] in ".,;:?!":
+            frases.append(actual); actual = []
+    if actual:
+        frases.append(actual)
+    bloques = []
+    for f in frases:
+        n = len(f); k = -(-n // maximo)                       # nº de bloques
+        tam = [n // k + (1 if i < n % k else 0) for i in range(k)]
+        trozos, i = [], 0
+        for t in tam:
+            trozos.append(f[i:i+t]); i += t
+        for j in range(len(trozos) - 1):                       # mover palabra débil final al bloque siguiente
+            if len(trozos[j]) > 1 and trozos[j][-1]["p"].lower() in DEBILES and len(trozos[j+1]) < maximo + 1:
+                trozos[j+1].insert(0, trozos[j].pop())
+        bloques += [t for t in trozos if t]
+    return [{"ini": b[0]["ini"], "fin": b[-1]["fin"], "palabras": b} for b in bloques]
 
 
 def srt_t(s):
@@ -29,13 +73,9 @@ def main():
     modelo = WhisperModel(o.modelo, device="auto", compute_type="auto")
     segs, _ = modelo.transcribe(o.video, language="es", word_timestamps=True, vad_filter=True, initial_prompt=VOCAB)
 
-    bloques = []
-    for s in segs:
-        ws = [w for w in (s.words or []) if w.word.strip()]
-        for i in range(0, len(ws), o.palabras):
-            g = ws[i:i + o.palabras]
-            bloques.append({"ini": round(g[0].start, 3), "fin": round(g[-1].end, 3),
-                            "palabras": [{"p": w.word.strip(), "ini": round(w.start, 3), "fin": round(w.end, 3)} for w in g]})
+    palabras = [{"p": w.word.strip(), "ini": round(w.start, 3), "fin": round(w.end, 3)}
+                for s in segs for w in (s.words or []) if w.word.strip()]
+    bloques = agrupar(corregir(palabras), o.palabras)
     base = Path(o.video).with_suffix("")
     Path(f"{base}.subs.json").write_text(json.dumps(bloques, ensure_ascii=False, indent=1))
     with open(f"{base}.srt", "w") as f:

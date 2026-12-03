@@ -5,6 +5,7 @@ import {C} from './marca';
 import {Titular} from './Titular';
 import {Subtitulos, Bloque} from './Subtitulos';
 import {Cierre} from './Cierre';
+import {Insertos, Ventanas, Inserto, Ventana} from './Recursos';
 
 export const reelSchema = z.object({
   video: z.string(),
@@ -17,6 +18,10 @@ export const reelSchema = z.object({
   cta: z.string(),
   logo: z.string(),
   segundosCierre: z.number(),
+  insertos: z.array(z.object({src: z.string(), ini: z.number(), fin: z.number(), etiqueta: z.string().optional()})).optional()
+    .describe('clips de recurso a pantalla completa (segundos del vídeo procesado)'),
+  ventanas: z.array(z.object({src: z.string(), ini: z.number(), fin: z.number(), etiqueta: z.string().optional()})).optional()
+    .describe('imágenes emergentes sobre el vídeo'),
 });
 export type ReelProps = z.infer<typeof reelSchema>;
 
@@ -43,6 +48,8 @@ export const Reel: React.FC<ReelProps> = (p) => {
     <AbsoluteFill style={{backgroundColor: C.casiNegro}}>
       <Sequence durationInFrames={dur}>
         <OffthreadVideo src={staticFile(p.video)} />
+        <Insertos items={(p.insertos ?? []) as Inserto[]} />
+        <Ventanas items={(p.ventanas ?? []) as Ventana[]} />
         <Subtitulos bloques={p.bloques as Bloque[]} />
         {p.titular && (
           <Sequence durationInFrames={Math.round(p.segundosTitular * fps)}>

@@ -76,3 +76,8 @@ Los vídeos en bruto van en `brutos/` (ignorado por git) o se pasan por Drive; n
 ## Pendiente
 - Enlaces de referencia en `referencias/README.md`.
 - Subtítulos comprobados con voz sintética en español (transcripción exacta, dic-2026). Falta un vídeo real de Franco para ajustar el margen de cortes a su forma de hablar.
+
+### Recursos (B-roll) y ventanas emergentes
+- Clip de recurso: `.venv/bin/python scripts/broll.py clip.mov nombre --desde 1.6 --hasta 4.6 --dura 1.5` (reencuadra 9:16, LUT, sin audio, ajusta velocidad) → `plantillas/public/broll/nombre.mp4`.
+- En el `.props.json` del reel: `"insertos": [{"src": "broll/nombre.mp4", "ini": 22.7, "fin": 24.3, "etiqueta": "NÓRDICO"}]` (corte seco a pantalla completa, etiqueta verde arriba) y `"ventanas": [{"src": "ventanas/imagen.jpg", "ini": 10.3, "fin": 12.8, "etiqueta": "..."}]` (tarjeta emergente). Tiempos = segundos del vídeo procesado (los de los subtítulos).
+- Ajustar los insertos al momento en que se nombra el ejercicio; usar la fase más visual (bajada del nórdico, bajada de la búlgara).

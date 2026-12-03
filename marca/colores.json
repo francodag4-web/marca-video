@@ -5,5 +5,8 @@
   "pizarra": "#2B3B3A",
   "pizarraProfundo": "#13211F",
   "casiNegro": "#0B1916",
-  "blanco": "#F7FAF9"
+  "blanco": "#F7FAF9",
+  "crema": "#F8F4E8",
+  "verdeMedio": "#72C356",
+  "verdeBosque": "#2A722C"
 }

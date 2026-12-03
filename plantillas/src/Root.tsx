@@ -26,7 +26,7 @@ export const Root: React.FC = () => (
         subtitulo: 'Mi respuesta, y cuándo cambiaría de idea.',
         segundosTitular: 2.8,
         bloques: [],
-        cta: 'Entrenamiento online · Escríbeme',
+        cta: 'TU PROGRESO, CON MÉTODO',
         logo: '',
         segundosCierre: 2.5,
       }}

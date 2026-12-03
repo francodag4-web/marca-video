@@ -21,7 +21,7 @@ def main():
     a.add_argument("--kicker", default="")
     a.add_argument("--titular", default="")
     a.add_argument("--subtitulo", default="")
-    a.add_argument("--cta", default="Entrenamiento online · Escríbeme")
+    a.add_argument("--cta", default="TU PROGRESO, CON MÉTODO")
     a.add_argument("--lut", default="suave")
     a.add_argument("--sin-cortes", action="store_true")
     a.add_argument("--sin-subs", action="store_true")
@@ -45,7 +45,7 @@ def main():
 
     dur = float(subprocess.run(["ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", str(limpio)],
                                capture_output=True, text=True, check=True).stdout)
-    logo = next((f"marca/{p.name}" for p in (PL / "public/marca").glob("logo.*")), "") if (PL / "public/marca").exists() else ""
+    logo = "marca/02-sello.svg"   # logo de cierre (lo copia plantillas/preparar.mjs desde marca/logos)
     props = {"video": f"video/{limpio.name}", "duracion": dur, "kicker": o.kicker, "titular": o.titular,
              "subtitulo": o.subtitulo, "segundosTitular": 2.8, "bloques": bloques, "cta": o.cta,
              "logo": logo, "segundosCierre": 2.5}

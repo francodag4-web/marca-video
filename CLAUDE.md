@@ -16,12 +16,28 @@ tipografías con serif o caligráficas) **no se usa**.
 | Pizarra profundo | `#13211F` | Degradado inferior, cierre, sombras de la LUT |
 | Casi negro | `#0B1916` | Degradado superior en reels |
 | Blanco | `#F7FAF9` | Titular y textos |
+| Crema | `#F8F4E8` | Fondo claro (documentos, web, logo claro, sello) |
+| Verde medio | `#72C356` | Barra de progreso sobre fondo claro |
+| Verde bosque | `#2A722C` | Punto del logo sobre fondo claro |
 
 Paleta y fuentes confirmadas por Franco. Los valores salen de `marca/colores.json`.
 
 **Tipografía** (`marca/fuentes/`, licencia OFL):
 - Titulares: **Bebas Neue**, mayúsculas, interlineado 0,92. Palabras clave entre `*asteriscos*` → menta.
 - Textos, kicker y subtítulos: **Inter** (kicker 700 con espaciado; subtítulo 400; subtítulos de vídeo 800).
+- Logo, nombre y lemas: **Poppins** (SemiBold 600 nombre, Medium 500 lemas), mayúsculas con espaciado.
+
+## Logo (definitivo, elegido por Franco) · `marca/logos/`
+Símbolo: **FA** de trazo redondeado (A en arco) + **punto verde** (el siguiente paso) + **barra de progreso** debajo.
+Transmite confianza: formas redondeadas y estables, nada de puntas, flechas ni cortes agresivos.
+| Pieza | Archivo | Uso |
+|---|---|---|
+| 01 Principal | `01-principal-{claro,oscuro,mono}.svg` | Documentos, web, firma, junto a escudos de clubes. Lema «Preparador físico · Rendimiento y rugby» |
+| 02 Rugby | `02-rugby-{claro,oscuro,mono}.svg` | Contenido y colaboraciones de rugby. FA + balón + punto; lema «Tu progreso, con método» |
+| 02 Sello | `02-sello.svg`, `02-sello-lema-*.svg` | Foto de perfil (`png/foto-perfil-1080.png`), marca de agua, cierre de vídeos. Lema «Entrena con criterio» |
+| 03 Progreso | `03-progreso-*.svg` | Recurso gráfico: barra grande + sello + lema. En vídeo, la barra se llena en el cierre |
+Reglas: no añadir estrellas ✦ ni iconos genéricos (gráficos, flechas); el punto verde es el único acento.
+Claro sobre crema/blanco, oscuro sobre pizarra o vídeo, mono para una tinta. Se regeneran con `python3 scripts/generar_logos.py`.
 
 **Fórmula de post/portada** (ver `plantillas/src/Portada.tsx`):
 `KICKER · SERIE` → titular con pregunta/tensión → frase corta → pie `@francoalderete.pf` + `Desliza →`.
@@ -33,7 +49,7 @@ Series en uso: «Esto o aquello · NN», «Rugby · …», testimonios en primer
   Nunca filtros extra encima. Piel natural por encima de todo.
 - **Audio**: −14 LUFS integrados, pico −1 dBTP (dos pasadas, EBU R128). Música siempre por debajo de la voz (−18 a −22 dB respecto a voz), con licencia.
 - **Ritmo**: quitar silencios con margen de 0,25 s (no cortar respiraciones: si suena robótico, subir a 0,35 s).
-  Gancho en los primeros 2–3 s con titular en pantalla. Cierre de 2,5 s con logo, @ y CTA.
+  Gancho en los primeros 2–3 s con titular en pantalla. Cierre de 2,5 s: sello, nombre, barra de progreso que se llena, lema y @.
 - **Subtítulos**: bloques de 2–3 palabras, Inter 800 mayúsculas, palabra activa en menta, a ~70 % de altura
   (fuera de la zona de la interfaz de Instagram). Revisar siempre el texto de whisper.
 - Transiciones: cortes secos. Como mucho fundido de 6–10 fotogramas. Nada de zooms/transiciones de plantilla.
@@ -58,6 +74,5 @@ En la nube: `export REMOTION_CHROME=$(ls -d /opt/pw-browsers/chromium_headless_s
 Los vídeos en bruto van en `brutos/` (ignorado por git) o se pasan por Drive; nunca se suben al repo.
 
 ## Pendiente
-- Logo nuevo en proceso (crear/editar con la paleta). Cuando exista: PNG transparente o SVG → `marca/logo.png`; mientras tanto el cierre usa un círculo «FA».
 - Enlaces de referencia en `referencias/README.md`.
 - Probar subtítulos (faster-whisper) con un vídeo real con voz y ajustar el margen de cortes a su forma de hablar.

@@ -12,7 +12,7 @@ os.environ.setdefault("HF_HUB_DISABLE_XET", "1")
 from pathlib import Path
 
 VOCAB = ("Preparador físico, rugby, World Rugby, Activate, conmociones, S&C, sentadilla, peso muerto, isquios, nórdico, "
-         "zancada, placaje, melé, readaptación, pliometría, hipertrofia, RFD, CoD, Bronco test.")
+         "zancada, búlgara, ejercicios unilaterales, placaje, melé, readaptación, pliometría, hipertrofia, RFD, CoD, Bronco test.")
 RAIZ = Path(__file__).resolve().parent.parent
 DEBILES = {"y", "e", "o", "u", "de", "del", "la", "el", "los", "las", "un", "una", "que", "a", "al", "lo", "en", "con", "por", "para", "se", "tu", "mi", "es"}
 

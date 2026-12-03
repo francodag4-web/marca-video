@@ -63,14 +63,14 @@ Series en uso: «Esto o aquello · NN», «Rugby · …», testimonios en primer
 
 ## Flujo (comprobado)
 ```bash
-python3 scripts/crear_reel.py brutos/video.mp4 --kicker "Rugby · El día antes" \
+.venv/bin/python scripts/crear_reel.py brutos/video.mp4 --kicker "Rugby · El día antes" \
   --titular "¿Pesas el día antes del partido? *Sí, así.*" --subtitulo "Mi respuesta, y cuándo cambiaría de idea."
 ```
 1. `scripts/procesar.py`: auto-editor (silencios) → reencuadre → LUT → loudnorm.
 2. `scripts/subtitular.py`: faster-whisper (es) → `.srt` + bloques para Remotion.
 3. `plantillas/` (Remotion): gancho + subtítulos + cierre → `salidas/<nombre>-reel.mp4`.
 Portadas: editar `defaultProps` de `Portada` o `npm run portada -- --props=...` desde `plantillas/`.
-En la nube: `export REMOTION_CHROME=$(ls -d /opt/pw-browsers/chromium_headless_shell-*/*/chrome-headless-shell | head -1)`.
+Navegador de Remotion: se detecta solo (en la nube usa el Chromium preinstalado). Las dependencias se instalan solas al arrancar la sesión (script del entorno); a mano: `python3 -m venv .venv && .venv/bin/pip install -r scripts/requirements.txt` y `cd plantillas && npm ci`.
 Los vídeos en bruto van en `brutos/` (ignorado por git) o se pasan por Drive; nunca se suben al repo.
 
 ## Pendiente

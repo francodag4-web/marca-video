@@ -1,7 +1,7 @@
 import React from 'react';
 import {AbsoluteFill, Img, staticFile} from 'remotion';
 import {z} from 'zod';
-import {C, TEXTO, HANDLE} from './marca';
+import {C, LOGO, HANDLE} from './marca';
 import {Titular} from './Titular';
 
 export const portadaSchema = z.object({
@@ -19,8 +19,13 @@ export const Portada: React.FC<z.infer<typeof portadaSchema>> = ({kicker, titula
     <AbsoluteFill style={{padding: 72, justifyContent: 'flex-start', paddingTop: 110}}>
       <Titular kicker={kicker} titular={titular} subtitulo={subtitulo} />
     </AbsoluteFill>
-    <div style={{position: 'absolute', bottom: 48, left: 72, right: 72, display: 'flex', justifyContent: 'space-between', fontFamily: TEXTO, fontWeight: 600, fontSize: 22, color: C.blanco, opacity: 0.85}}>
-      <span>{HANDLE}</span><span>{pie}</span>
+    {/* Pie de marca: sello + @ (Poppins) a la izquierda, indicación a la derecha */}
+    <div style={{position: 'absolute', bottom: 44, left: 72, right: 72, display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontFamily: LOGO, fontWeight: 500, fontSize: 24, letterSpacing: 1, color: C.crema}}>
+      <div style={{display: 'flex', alignItems: 'center', gap: 16}}>
+        <Img src={staticFile('marca/02-sello.svg')} style={{width: 64, height: 64}} />
+        <span style={{opacity: 0.9}}>{HANDLE}</span>
+      </div>
+      <span style={{opacity: 0.85}}>{pie}</span>
     </div>
   </AbsoluteFill>
 );

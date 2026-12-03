@@ -10,14 +10,14 @@ tipografías con serif o caligráficas) **no se usa**.
 
 | Rol | HEX | Uso |
 |---|---|---|
-| Verde marca | `#97E07B` | Logo, iconos, detalles puntuales (nunca como fondo grande) |
+| Verde marca | `#7EE56E` | Logo, iconos, detalles puntuales (nunca como fondo grande) |
 | Menta | `#BCECC8` | Palabras clave del titular, kicker, palabra activa en subtítulos, CTA |
 | Pizarra | `#2B3B3A` | Fondos y velo sobre fotos |
 | Pizarra profundo | `#13211F` | Degradado inferior, cierre, sombras de la LUT |
 | Casi negro | `#0B1916` | Degradado superior en reels |
 | Blanco | `#F7FAF9` | Titular y textos |
 
-Los valores salen de `marca/colores.json` (muestreados de los posts; sustituir por los de Canva si difieren).
+Paleta y fuentes confirmadas por Franco. Los valores salen de `marca/colores.json`.
 
 **Tipografía** (`marca/fuentes/`, licencia OFL):
 - Titulares: **Bebas Neue**, mayúsculas, interlineado 0,92. Palabras clave entre `*asteriscos*` → menta.
@@ -58,6 +58,6 @@ En la nube: `export REMOTION_CHROME=$(ls -d /opt/pw-browsers/chromium_headless_s
 Los vídeos en bruto van en `brutos/` (ignorado por git) o se pasan por Drive; nunca se suben al repo.
 
 ## Pendiente
-- Logo en vector/PNG transparente → `marca/logo.png` (mientras tanto el cierre usa un círculo «FA»).
-- Confirmar HEX exactos y fuente de los titulares en Canva.
+- Logo nuevo en proceso (crear/editar con la paleta). Cuando exista: PNG transparente o SVG → `marca/logo.png`; mientras tanto el cierre usa un círculo «FA».
 - Enlaces de referencia en `referencias/README.md`.
+- Probar subtítulos (faster-whisper) con un vídeo real con voz y ajustar el margen de cortes a su forma de hablar.

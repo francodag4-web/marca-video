@@ -1,0 +1,2 @@
+auto-editor>=31.11
+faster-whisper>=1.2

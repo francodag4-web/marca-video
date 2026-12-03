@@ -1,0 +1,5 @@
+salidas/
+brutos/
+.venv/
+__pycache__/
+*.mov

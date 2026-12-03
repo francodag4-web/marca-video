@@ -1,0 +1,23 @@
+{
+  "name": "plantillas-francoalderete",
+  "private": true,
+  "scripts": {
+    "preparar": "node preparar.mjs",
+    "studio": "npm run preparar && remotion studio src/index.ts",
+    "reel": "npm run preparar && remotion render src/index.ts Reel",
+    "portada": "npm run preparar && remotion still src/index.ts Portada",
+    "render": "npm run preparar && remotion render src/index.ts"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.548",
+    "@remotion/fonts": "4.0.548",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.548",
+    "zod": "3.22.3"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "typescript": "7.0.2"
+  }
+}
